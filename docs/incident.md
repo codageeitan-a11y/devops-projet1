@@ -29,8 +29,20 @@ Selon le post-mortem, la première tentative a échoué car le tag a été saisi
 
 ![Première tentative échouée](images/rollback-echec.webp)
 
-![Rollback réussi](images/rollback-succes.webp)
+### Preuve de la version restaurée
+
+Le test de fumée confirme la restauration de la release
+v1.0.29 et du commit 6672533.
+
+![Confirmation de la version restaurée](images/rollback-version-restauree.png)
 
 ## Prévention
 
 L5 ajoute un test de non-régression qui échoue sur L4 et passe sur main (preuve locale rapportée par Delta-H3). Les recommandations encore à mettre en œuvre sont la validation du tag avant checkout, le contrôle dynamique de /stats en staging et l'application systématique des approbations croisées.
+
+- Activation de Prevent self-review sur l'environnement
+  production afin d'empêcher l'auteur du déclenchement
+  du déploiement d'approuver sa propre demande.
+
+  - Activation de Prevent self-review sur l'environnement
+  production après l'incident.
