@@ -121,7 +121,7 @@ jobs:
           cat "$APP_DIR/app.log"
           exit 1
 
-            release:
+  release:
     needs: deploy-production
     runs-on: ubuntu-latest
     permissions:
