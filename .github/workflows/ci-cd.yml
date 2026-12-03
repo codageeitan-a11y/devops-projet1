@@ -10,6 +10,10 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
+    strategy:
+      matrix:
+        node-version: [22, 24]
+
     defaults:
       run:
         working-directory: devops-projet
@@ -21,7 +25,7 @@ jobs:
       - name: Installer Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: ${{ matrix.node-version }}
           cache: npm
           cache-dependency-path: devops-projet/package-lock.json
 
@@ -35,11 +39,13 @@ jobs:
         run: npm test
 
       - name: Construire le paquet
+        if: matrix.node-version == 24
         run: |
           npm ci --omit=dev
           zip -r app.zip src package.json package-lock.json node_modules
 
       - name: Publier l'artefact
+        if: matrix.node-version == 24
         uses: actions/upload-artifact@v4
         with:
           name: app
