@@ -1,0 +1,48 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: devops-projet
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v5
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: devops-projet/package-lock.json
+
+      - name: Installer les dependances
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Construire le paquet
+        run: |
+          npm ci --omit=dev
+          zip -r app.zip src package.json package-lock.json node_modules
+
+      - name: Publier l'artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: devops-projet/app.zip
+          retention-days: 7
+  
