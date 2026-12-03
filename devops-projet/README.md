@@ -1,42 +1,107 @@
-# devops-projet
+# API de gestion de tâches
 
-API de gestion de tâches (Node.js, Express) fournie pour le projet DevOps en binôme.
-L'application est complète et testée : votre travail porte uniquement sur le pipeline CI/CD
-et sur la façon de travailler à deux avec GitHub.
+Projet DevOps en binôme — Eitan et Daniel.
 
-> Remplacez cette ligne par les noms du binôme et le badge de statut du pipeline.
+## Technologies
 
-## Démarrer
+- Node.js 22 et 24
+- Express
+- Node.js Test Runner
+- ESLint
 
-Prérequis : Node.js 22 ou plus (déjà installé dans GitHub Codespaces).
-
-```bash
-npm ci          # installe exactement les versions du package-lock.json
-npm run lint    # vérifie le style du code
-npm test        # lance les 12 tests
-npm start       # démarre l'API sur http://localhost:3000
-```
-
-## Routes
-
-| Route | Rôle | Réponses |
-| --- | --- | --- |
-| `GET /` | Message et version déployée | 200 |
-| `GET /health` | État de l'application | 200 |
-| `GET /tasks` | Liste des tâches | 200 |
-| `POST /tasks` | Crée une tâche à partir de `{ "title": "..." }` | 201, 400 |
-| `GET /tasks/:id` | Lit une tâche | 200, 404 |
-| `PATCH /tasks/:id` | Modifie `done` à partir de `{ "done": true }` | 200, 400, 404 |
-| `DELETE /tasks/:id` | Supprime une tâche | 204, 404 |
-
-Les tâches sont gardées en mémoire : la liste repart à zéro à chaque redémarrage.
-La version affichée par `GET /` vient de la variable d'environnement `APP_VERSION`.
-
-## Exemples
+## Installation locale
 
 ```bash
-curl -s localhost:3000/tasks
-curl -s -X POST localhost:3000/tasks -H 'Content-Type: application/json' -d '{"title":"Préparer la démo"}'
-curl -s -X PATCH localhost:3000/tasks/1 -H 'Content-Type: application/json' -d '{"done":true}'
-curl -s -X DELETE localhost:3000/tasks/1 -o /dev/null -w '%{http_code}\n'
+npm ci
+npm run lint
+npm test
+npm run test:coverage
+npm start
 ```
+
+Le serveur de développement écoute sur le port 3000.
+
+## Environnements
+
+| Environnement | Adresse |
+|---|---|
+| Développement | http://localhost:3000 |
+| Staging | http://localhost:3001 |
+| Production | http://localhost:3002 |
+
+Les déploiements en staging et en production sont
+exclusivement réalisés par GitHub Actions.
+
+## Routes disponibles
+
+| Méthode | Route | Fonction | Codes HTTP |
+|---|---|---|---|
+| GET | / | Message et version | 200 |
+| GET | /health | Etat de santé | 200 |
+| GET | /tasks | Liste des tâches | 200 |
+| GET | /tasks?done=true | Tâches terminées | 200 |
+| GET | /tasks?done=false | Tâches restantes | 200 |
+| POST | /tasks | Créer une tâche | 201, 400 |
+| GET | /tasks/:id | Lire une tâche | 200, 404 |
+| PATCH | /tasks/:id | Modifier son statut | 200, 400, 404 |
+| DELETE | /tasks/:id | Supprimer une tâche | 204, 404 |
+| GET | /stats | Statistiques | 200 |
+
+## Priorités
+
+Depuis la livraison L3, une tâche peut avoir
+trois niveaux de priorité :
+
+- basse
+- normale (par défaut)
+- haute
+
+## Exemples en développement
+
+Créer une tâche :
+
+```bash
+curl -X POST http://localhost:3000/tasks \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Préparer la démo","priority":"haute"}'
+```
+
+Afficher les tâches restantes :
+
+```bash
+curl http://localhost:3000/tasks?done=false
+```
+
+Marquer une tâche comme terminée :
+
+```bash
+curl -X PATCH http://localhost:3000/tasks/1 \
+  -H 'Content-Type: application/json' \
+  -d '{"done":true}'
+```
+
+Afficher les statistiques :
+
+```bash
+curl http://localhost:3000/stats
+```
+
+## Tests et qualité
+
+La CI vérifie le code sur Node.js 22 et 24.
+Le seuil minimal de couverture des lignes est de 80 %.
+
+Un test de non-régression vérifie que les statistiques
+restent à jour après la création d'une tâche.
+
+## Limites
+
+Les données sont stockées en mémoire.
+Elles sont perdues au redémarrage du serveur.
+
+La version affichée par GET / correspond à la variable
+APP_VERSION, alimentée par le SHA Git du commit déployé.
+
+## Documentation générale
+
+[Retour au README principal](../README.md)
