@@ -87,6 +87,24 @@ jobs:
           cat "$APP_DIR/app.log"
           exit 1
 
+      - name: Test fonctionnel staging
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -o "$APP_DIR/smoke.json" -w '%{http_code}' \
+            -X POST "http://localhost:$APP_PORT/tasks" \
+            -H 'Content-Type: application/json' \
+            -d '{"title":"Smoke test"}')
+          echo "POST /tasks -> HTTP $status"
+          test "$status" = 201
+          curl -fsS "http://localhost:$APP_PORT/tasks/1" | node -e '
+            let data = "";
+            process.stdin.on("data", (c) => (data += c));
+            process.stdin.on("end", () => {
+              const task = JSON.parse(data);
+              console.log("GET /tasks/1 ->", JSON.stringify(task));
+              if (task.id !== 1 || task.title !== "Smoke test") process.exit(1);
+            });'
+
   deploy-production:
     needs: deploy-staging
     runs-on: self-hosted
