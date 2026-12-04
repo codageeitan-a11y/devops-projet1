@@ -90,3 +90,17 @@ jobs:
           cat "$APP_DIR/app.log"
           exit 1
 
+      - name: Resume du Rollback
+        if: always()
+        run: |
+          {
+            echo "## Rollback"
+            echo ""
+            echo "| Information | Valeur |"
+            echo "|---|---|"
+            echo "| Port | $APP_PORT |"
+            echo "| Version | $TARGET_VERSION |"
+            echo "| Commit | $TARGET_SHA |"
+            echo "| Statut | ${{ job.status }} |"
+            echo "| Auteur | $GITHUB_ACTOR |"
+          } >> "$GITHUB_STEP_SUMMARY"
