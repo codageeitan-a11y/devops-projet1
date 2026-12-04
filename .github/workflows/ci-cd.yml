@@ -108,6 +108,21 @@ jobs:
               if (task.id !== 1 || task.title !== "Smoke test") process.exit(1);
             });'
 
+      - name: Resume du Staging
+        if: always()
+        run: |
+          {
+            echo "## Staging"
+            echo ""
+            echo "| Information | Valeur |"
+            echo "|---|---|"
+            echo "| Port | $APP_PORT |"
+            echo "| Version | v1.0.$GITHUB_RUN_NUMBER |"
+            echo "| Commit | $GITHUB_SHA |"
+            echo "| Statut | ${{ job.status }} |"
+            echo "| Auteur | $GITHUB_ACTOR |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
   deploy-production:
     needs: deploy-staging
     runs-on: self-hosted
@@ -144,6 +159,21 @@ jobs:
           done
           cat "$APP_DIR/app.log"
           exit 1
+
+      - name: Resume du Production
+        if: always()
+        run: |
+          {
+            echo "## Production"
+            echo ""
+            echo "| Information | Valeur |"
+            echo "|---|---|"
+            echo "| Port | $APP_PORT |"
+            echo "| Version | v1.0.$GITHUB_RUN_NUMBER |"
+            echo "| Commit | $GITHUB_SHA |"
+            echo "| Statut | ${{ job.status }} |"
+            echo "| Auteur | $GITHUB_ACTOR |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   release:
     needs: deploy-production
